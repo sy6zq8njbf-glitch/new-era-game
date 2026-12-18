@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101923">
+<title>新纪元：国家发展模拟</title>
+<style>
+:root{--bg:#101923;--panel:#182532;--panel2:#203241;--line:#344a5b;--text:#e8f0f5;--muted:#9db0bd;--green:#53d6a0;--gold:#f2c66d;--red:#f07878;--blue:#65b9ef}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0c141d,#142331 55%,#0c1721);color:var(--text);font:14px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:#243746;border-radius:10px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98)}button.primary{background:#176b59;border-color:#299879}button.selected{outline:2px solid var(--green);background:#245347}button:disabled{opacity:.35;cursor:not-allowed}
+header{padding:14px 18px;border-bottom:1px solid #2c4050;background:#101b26d9;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+h1{font-size:18px;margin:0;letter-spacing:.5px}header small{color:var(--muted)}
+.wrap{max-width:1440px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,.9fr);gap:14px}
+.panel{background:linear-gradient(160deg,#1a2936,#15222e);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 12px 35px #0003}
+.panelhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panelhead strong{font-size:14px}.sub{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}
+.stat{background:#20313f;border:1px solid #304656;border-radius:11px;padding:9px;min-width:0}.stat label{display:block;color:var(--muted);font-size:11px}.stat b{font-size:17px;display:block;margin-top:3px;white-space:nowrap}.up{color:var(--green)}.down{color:var(--red)}
+.mapwrap{padding:12px}.maptop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+#map{width:100%;display:block;border-radius:12px;border:1px solid #3d5668;background:#263b45;touch-action:manipulation}
+.tools{display:flex;gap:7px;flex-wrap:wrap}.tools button{padding:8px 10px;font-size:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:9px}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.side{display:flex;flex-direction:column;gap:14px}.content{padding:12px 14px}.rowline{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #2b3d4b}.rowline:last-child{border:0}
+.bar{height:7px;background:#304351;border-radius:9px;overflow:hidden;margin-top:5px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#36b78b,#8be0b8);border-radius:9px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{text-align:left;min-height:60px}.actions button b{display:block;font-size:13px}.actions button small{color:#b4c4ce}
+.tabs{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap}.tabs button{padding:7px 10px;font-size:12px}.tabbody{padding:10px 14px 14px}
+.tech{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #2b3d4b}.tech:last-child{border:0}.tech small{display:block;color:var(--muted)}
+.log{max-height:150px;overflow:auto;color:#bdcbd3;font-size:12px}.log p{margin:0;padding:6px 0;border-bottom:1px solid #2b3d4b}
+footer{max-width:1440px;margin:0 auto;padding:0 14px 20px;color:var(--muted);font-size:11px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}}
+@media(max-width:560px){header{align-items:flex-start;flex-direction:column}.wrap{padding:9px;gap:9px}.stats{grid-template-columns:repeat(2,1fr);padding:9px}.side{display:flex}.stat b{font-size:16px}.mapwrap{padding:8px}.panelhead{padding:10px 12px}.actions{grid-template-columns:1fr 1fr}.actions button{padding:8px;min-height:58px}}
+</style>
+</head>
+<body>
+<header><div><h1>◈ 新纪元：国家发展模拟</h1><small>从一座小型聚居地，建设现代化国家</small></div><div style="display:flex;gap:7px;align-items:center"><span id="date">第 1 年 · 1 月</span><button id="pauseBtn" class="primary">▶ 开始运行</button></div></header>
+<div class="wrap">
+<main class="panel">
+ <div class="panelhead"><strong>国家概况</strong><span class="sub" id="status">建设阶段 · 初始聚居地</span></div>
+ <div class="stats">
+  <div class="stat"><label>国库资金</label><b id="money">¥ 12,000</b></div>
+  <div class="stat"><label>人口</label><b id="pop">120</b></div>
+  <div class="stat"><label>月度收支</label><b id="income">+¥ 0</b></div>
+  <div class="stat"><label>幸福度</label><b id="happy">68%</b></div>
+  <div class="stat"><label>就业率</label><b id="jobs">72%</b></div>
+  <div class="stat"><label>科技点</label><b id="science">0</b></div>
+  <div class="stat"><label>工业产值</label><b id="industry">¥ 0</b></div>
+  <div class="stat"><label>国家等级</label><b id="level">Lv.1</b></div>
+ </div>
+ <div class="mapwrap">
+  <div class="maptop"><div><strong>国土规划地图</strong> <span class="sub">· 点击地块进行建设</span></div><div class="tools" id="tools">
+   <button data-tool="inspect" class="selected">查看</button><button data-tool="road">道路 ¥150</button><button data-tool="home">住宅 ¥500</button><button data-tool="shop">商业 ¥700</button><button data-tool="factory">工业 ¥900</button><button data-tool="park">公园 ¥400</button><button data-tool="power">电站 ¥1,500</button><button data-tool="school">学校 ¥1,200</button>
+  </div></div>
+  <canvas id="map" width="800" height="560" aria-label="城市规划地图"></canvas>
+  <div class="legend"><span><i class="dot" style="background:#4d9a78"></i>住宅</span><span><i class="dot" style="background:#d5a64e"></i>商业</span><span><i class="dot" style="background:#b66b58"></i>工业</span><span><i class="dot" style="background:#68a9a0"></i>公园</span><span><i class="dot" style="background:#a7b7c7"></i>道路</span><span><i class="dot" style="background:#d7dce4"></i>公共设施</span></div>
+ </div>
+ <div class="panelhead"><strong>城市建设与政策</strong><span class="sub">选择工具后点击地图</span></div>
+ <div class="content actions">
+  <button id="tax"><b>调整税率</b><small>当前税率：8%</small></button>
+  <button id="grant"><b>产业扶持</b><small>投入 ¥2,000，提升工业活力</small></button>
+  <button id="research"><b>科研专项</b><small>投入 ¥1,500，获得 25 科技点</small></button>
+  <button id="loan"><b>发行建设债券</b><small>获得 ¥5,000，增加债务</small></button>
+ </div>
+</main>
+<aside class="side">
+ <section class="panel">
+  <div class="panelhead"><strong>发展指标</strong><span class="sub">实时评估</span></div>
+  <div class="content" id="indicators"></div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><strong>科技树</strong><span class="sub">解锁国家能力</span></div>
+  <div class="tabs"><button data-tab="tech" class="selected">科技研发</button><button data-tab="upgrade">城市升级</button></div>
+  <div class="tabbody" id="tabbody"></div>
+ </section>
+ <section class="panel wide">
+  <div class="panelhead"><strong>国家动态</strong><span class="sub">最近事件</span></div>
+  <div class="content log" id="log"><p>新纪元建立。合理规划土地，发展产业与公共服务。</p></div>
+ </section>
+ <section class="panel wide">
+  <div class="panelhead"><strong>操作说明</strong></div>
+  <div class="content sub">先铺设道路，再建设住宅、商业和工业区。道路连接的建筑才能正常运作。每月结算税收、工资、维护费与人口变化。建设电站可缓解电力不足；学校、公园能提升长期幸福度。游戏支持自动运行、手动结算和本地存档。</div>
+ </section>
+</aside>
+</div>
+<footer>本游戏为离线单机原型，数据保存在当前浏览器。刷新页面可继续游戏；清除浏览器数据会删除存档。手机可直接触摸地图建设。</footer>
+<script>
+(()=>{
+const W=16,H=11,canvas=document.getElementById('map'),ctx=canvas.getContext('2d');
+const colors={empty:'#34505a',road:'#a9bac3',home:'#4d9a78',shop:'#d5a64e',factory:'#b66b58',park:'#68a9a0',power:'#d5dce4',school:'#8c9ed0'};
+let grid=Array.from({length:H},()=>Array(W).fill('empty'));
+let state={year:1,month:1,money:12000,pop:120,happy:68,jobs:72,science:0,industry:0,tax:8,debt:0,paused:true,tool:'inspect',tab:'tech',tech:[],upgrades:[],monthIncome:0,months:0};
+const techs=[['基础教育','提高人口素质与幸福度',20],['高效能源','提升电力效率，降低维护成本',35],['现代制造','工业产值提升 25%',45],['数字政务','税收效率提升 10%',55],['绿色城市','降低污染，提升幸福度',65],['人工智能','科技产出与产业效率提升',90]];
+const upgrades=[['乡镇行政中心','解锁更高人口容量',2500],['区域交通枢纽','提升商业活力',3500],['综合大学','每月额外获得科技点',4500],['现代化工业园','提升工业产值与就业',6000]];
+const $=id=>document.getElementById(id);
+function log(s){let p=document.createElement('p');p.textContent=`${state.year}年${state.month}月 · ${s}`;$('log').prepend(p);while($('log').children.length>18)$('log').lastChild.remove()}
+function connected(x,y){for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let a=x+dx,b=y+dy;if(a>=0&&a<W&&b>=0&&b<H&&grid[b][a]==='road')return true}return false}
+function draw(){
+ const cw=canvas.width/W,ch=canvas.height/H;ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let t=grid[y][x],px=x*cw,py=y*ch;
+  ctx.fillStyle=t==='empty'?'#34505a':colors[t];ctx.fillRect(px+1,py+1,cw-2,ch-2);
+  if(t==='empty'){ctx.fillStyle='#49636b';ctx.beginPath();ctx.arc(px+cw*.5,py+ch*.5,2,0,7);ctx.fill()}
+  else if(t==='road'){ctx.fillStyle='#d5dfe3';ctx.fillRect(px+cw*.42,py+ch*.42,cw*.16,ch*.16)}
+  else {ctx.fillStyle='#ffffff22';ctx.fillRect(px+cw*.12,py+ch*.12,cw*.76,ch*.76);ctx.fillStyle='#10202a';ctx.font=`bold ${Math.min(cw,ch)*.34}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(({home:'住',shop:'商',factory:'工',park:'绿',power:'电',school:'学'})[t],px+cw/2,py+ch/2)}
+  ctx.strokeStyle='#172b34';ctx.lineWidth=1;ctx.strokeRect(px,py,cw,ch);
+ }
+}
+function render(){
+ $('date').textContent=`第 ${state.year} 年 · ${state.month} 月`;$('money').textContent='¥ '+Math.floor(state.money).toLocaleString('zh-CN');$('pop').textContent=Math.floor(state.pop).toLocaleString('zh-CN');$('income').textContent=(state.monthIncome>=0?'+':'')+'¥ '+Math.floor(state.monthIncome).toLocaleString('zh-CN');$('income').className=state.monthIncome>=0?'up':'down';$('happy').textContent=Math.round(state.happy)+'%';$('jobs').textContent=Math.round(state.jobs)+'%';$('science').textContent=Math.floor(state.science);$('industry').textContent='¥ '+Math.floor(state.industry).toLocaleString('zh-CN');$('level').textContent='Lv.'+(1+Math.floor(state.pop/500)+state.upgrades.length);
+ $('pauseBtn').textContent=state.paused?'▶ 开始运行':'Ⅱ 暂停';$('tax').querySelector('small').textContent=`当前税率：${state.tax}%`;
+ let homes=count('home'),shops=count('shop'),factories=count('factory'),parks=count('park'),services=count('school'),power=count('power');
+ let vals=[['住房容量',`${homes*80+120} 人`,Math.min(100,state.pop/(homes*80+120)*100)],['就业机会',`${factories*65+shops*35} 个`,Math.min(100,(factories*65+shops*35)/Math.max(1,state.pop)*100)],['公共服务',`${parks+services} 处`,Math.min(100,(parks*12+services*25))],['电力供应',power?`${power*180} 单位`:'不足',Math.min(100,power*180/Math.max(1,homes*40+shops*30+factories*70)*100)]];
+ $('indicators').innerHTML=vals.map(v=>`<div class="rowline" style="display:block"><div style="display:flex;justify-content:space-between"><span>${v[0]}</span><b>${v[1]}</b></div><div class="bar"><span style="width:${v[2]}%"></span></div></div>`).join('');
+ $('status').textContent=state.pop>1000?'发展阶段 · 区域中心':state.pop>400?'扩张阶段 · 新兴城镇':'建设阶段 · 初始聚居地';
+ renderTab();draw();
+}
+function count(t){return grid.flat().filter(v=>v===t).length}
+function renderTab(){let arr=state.tab==='tech'?techs:upgrades;let html=arr.map((a,i)=>{let done=(state.tab==='tech'?state.tech:state.upgrades).includes(i),cost=a[2];let can=state.tab==='tech'?state.science>=cost:state.money>=cost;return `<div class="tech"><div><b>${a[0]} ${done?'✓':''}</b><small>${a[1]} · ${state.tab==='tech'?cost+' 科技点':'¥ '+cost.toLocaleString('zh-CN')}</small></div><button ${done||!can?'disabled':''} data-buy="${i}">${done?'已解锁':'研发'}</button></div>`}).join('');$('tabbody').innerHTML=html||'暂无项目';$('tabbody').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(+b.dataset.buy))}
+function buy(i){if(state.tab==='tech'){let a=techs[i];if(state.tech.includes(i)||state.science<a[2])return;state.science-=a[2];state.tech.push(i);log('完成科技研发：'+a[0])}else{let a=upgrades[i];if(state.upgrades.includes(i)||state.money<a[2])return;state.money-=a[2];state.upgrades.push(i);log('完成城市升级：'+a[0])}render()}
+function build(x,y){let t=state.tool;if(t==='inspect'){let name=grid[y][x];log(name==='empty'?'这是一块待开发土地。':`查看地块：${name}`);return}let costs={road:150,home:500,shop:700,factory:900,park:400,power:1500,school:1200};if(grid[y][x]!=='empty'){log('该地块已有建设，请选择空地。');return}if(state.money<costs[t]){log('国库资金不足，暂时无法建设。');return}if(t!=='road'&&!connected(x,y)){log('建筑需要紧邻道路，请先铺设道路。');return}state.money-=costs[t];grid[y][x]=t;log(({road:'铺设道路',home:'建设住宅区',shop:'建设商业区',factory:'建设工业区',park:'建设公园',power:'建设发电站',school:'建设学校'})[t]);render()}
+function point(e){let r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);if(x>=0&&x<W&&y>=0&&y<H)build(x,y)}
+canvas.addEventListener('pointerdown',point);
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{state.tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('selected',x===b))});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('selected',x===b));renderTab()});
+$('pauseBtn').onclick=()=>{state.paused=!state.paused;render()};
+$('tax').onclick=()=>{state.tax=state.tax>=18?4:state.tax+2;log(`税率调整为 ${state.tax}%`);render()};
+$('grant').onclick=()=>{if(state.money<2000){log('资金不足，无法实施产业扶持。');return}state.money-=2000;state.industry+=800;state.jobs=Math.min(98,state.jobs+3);log('产业扶持计划启动，工业活力提升。');render()};
+$('research').onclick=()=>{if(state.money<1500){log('资金不足，无法开展科研专项。');return}state.money-=1500;state.science+=25;log('科研专项拨款完成，获得 25 科技点。');render()};
+$('loan').onclick=()=>{state.money+=5000;state.debt+=5500;log('发行建设债券，获得 ¥5,000；未来需偿还 ¥5,500。');render()};
+function tick(){if(state.paused)return;state.months++;let h=count('home'),s=count('shop'),f=count('factory'),p=count('park'),pw=count('power'),sc=count('school');
+ let connectedHomes=0,connectedShops=0,connectedFactories=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(connected(x,y)){if(grid[y][x]==='home')connectedHomes++;if(grid[y][x]==='shop')connectedShops++;if(grid[y][x]==='factory')connectedFactories++}
+ let jobs=connectedFactories*65+connectedShops*35;state.jobs=Math.max(20,Math.min(99,jobs/Math.max(1,state.pop)*100+20));
+ let electricity=pw*180,need=h*40+s*30+f*70;let powerFactor=need===0?1:Math.min(1,electricity/need);
+ let techBonus=state.tech.includes(2)?1.25:1;let income=state.pop*(state.tax/100)*18 + connectedShops*260 + connectedFactories*360*techBonus*powerFactor;
+ let expenses=state.pop*5+count('road')*3+(h*18+s*22+f*38+p*8+sc*35+pw*75)+state.debt*.012;
+ let balance=income-expenses;state.monthIncome=balance;state.money+=balance;
+ state.industry=connectedFactories*360*techBonus*powerFactor;
+ let service=Math.min(22,p*3+sc*6),powerPenalty=powerFactor<.7?12:0,taxPenalty=state.tax>12?(state.tax-12)*1.5:0;
+ state.happy=Math.max(5,Math.min(99,state.happy+service*.08+(state.tax<=10?.15:-.15)-powerPenalty*.08-taxPenalty*.04));
+ if(state.months%2===0)state.science+=Math.max(1,Math.floor(1+sc*1.5+(state.tech.includes(5)?3:0)));
+ let capacity=120+h*80+state.upgrades.length*250;
+ let growth=(state.happy>55&&state.jobs>55&&powerFactor>.5)?Math.min(18,(capacity-state.pop)*.035):state.happy<35?-8:0;
+ state.pop=Math.max(80,Math.min(capacity,state.pop+growth));
+ if(state.debt>0&&state.months%12===0){state.money-=Math.min(state.debt,500);state.debt=Math.max(0,state.debt-500);log('偿还建设债券 ¥500。')}
+ if(state.month===12){state.year++;state.month=1}else state.month++;
+ if(state.money<0)log('警告：国库出现赤字，请调整税率或发展产业。');
+ if(state.months%3===0)log(`季度报告：人口 ${Math.floor(state.pop)}，月度收支 ${Math.floor(balance)>=0?'+':''}¥${Math.floor(balance)}。`);
+ render();
+}
+setInterval(tick,2600);
+function save(){try{localStorage.setItem('newEraSave',JSON.stringify({state,grid}))}catch(e){}}
+function load(){try{let d=JSON.parse(localStorage.getItem('newEraSave'));if(d&&d.state&&d.grid){state={...state,...d.state,paused:true};grid=d.grid}}catch(e){}}
+load();render();setInterval(save,5000);
+})();
+</script>
+</body></html>
